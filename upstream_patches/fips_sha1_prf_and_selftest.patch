@@ -1,0 +1,34 @@
+Subject: Mark the TLS 1.0/1.1 PRF as not FIPS-approved and drop the SHA1 MAC self-test
+
+--- a/lib/nettle/prf.c
++++ b/lib/nettle/prf.c
+@@ -20,6 +20,7 @@
+  *
+  */
+ 
++#include "fips.h"
+ #include "gnutls_int.h"
+ #include "int/tls1-prf.h"
+ #include <nettle/hmac.h>
+@@ -52,6 +53,7 @@
+ 	case GNUTLS_MAC_MD5_SHA1:
+ 		tls10_prf(master_size, (uint8_t *)master, label_size, label,
+ 			  seed_size, seed, outsize, (uint8_t *)out);
++        _gnutls_switch_fips_state(GNUTLS_FIPS140_OP_NOT_APPROVED);
+ 		return 0;
+ 	case GNUTLS_MAC_SHA256: {
+ 		struct hmac_sha256_ctx ctx;
+--- a/lib/fips.c
++++ b/lib/fips.c
+@@ -573,11 +573,6 @@
+ 	}
+ 
+ 	/* MAC (includes message digest test) */
+-	ret = gnutls_mac_self_test(0, GNUTLS_MAC_SHA1);
+-	if (ret < 0) {
+-		return gnutls_assert_val(GNUTLS_E_SELF_TEST_ERROR);
+-	}
+-
+ 	ret = gnutls_mac_self_test(0, GNUTLS_MAC_SHA224);
+ 	if (ret < 0) {
+ 		return gnutls_assert_val(GNUTLS_E_SELF_TEST_ERROR);

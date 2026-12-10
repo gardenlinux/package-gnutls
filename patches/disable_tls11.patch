@@ -1,0 +1,12 @@
+Subject: Compile out TLS 1.0, TLS 1.1 and DTLS 1.0
+
+--- a/debian/rules
++++ b/debian/rules
+@@ -15,6 +15,7 @@
+ 	--enable-fips140-mode \
+ 	--with-fips140-module-name='SAP SE Garden Linux nightly GnuTLS Cryptographic Module' \
+ 	--with-fips140-module-version=$(DEB_VERSION) --disable-gost \
++	--disable-tls11-support \
+ 	--enable-ld-version-script --enable-cxx \
+ 	--disable-rpath \
+ 	--enable-libdane --without-tpm \
